@@ -1,10 +1,13 @@
 package com.rufito.gymrufito.ui
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.util.Patterns
-import android.widget.*
+import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.textfield.TextInputEditText
 import com.rufito.gymrufito.R
 import com.rufito.gymrufito.model.Cliente
 import com.rufito.gymrufito.model.ClienteRequest
@@ -14,16 +17,16 @@ import java.util.*
 
 class EditarClienteActivity : AppCompatActivity() {
 
-    private lateinit var btnGuardar: Button
-    private lateinit var btnCancelar: Button
-    private lateinit var etNombre: EditText
-    private lateinit var etApellidos: EditText
-    private lateinit var etFechaNacimiento: EditText
-    private lateinit var spinnerPlan: Spinner
-    private lateinit var etDireccion: EditText
-    private lateinit var etTelefono: EditText
-    private lateinit var etCorreo: EditText
-    private lateinit var switchActivo: Switch
+    private lateinit var etNombre: TextInputEditText
+    private lateinit var etApellidos: TextInputEditText
+    private lateinit var etFechaNacimiento: TextInputEditText
+    private lateinit var spinnerPlan: androidx.appcompat.widget.AppCompatSpinner
+    private lateinit var etDireccion: TextInputEditText
+    private lateinit var etTelefono: TextInputEditText
+    private lateinit var etCorreo: TextInputEditText
+    private lateinit var switchActivo: androidx.appcompat.widget.SwitchCompat
+    private lateinit var btnGuardar: com.google.android.material.button.MaterialButton
+    private lateinit var btnCancelar: com.google.android.material.button.MaterialButton
 
     private val viewModel: MainViewModel by viewModels()
     private var clienteEditar: Cliente? = null
@@ -32,9 +35,6 @@ class EditarClienteActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_editar_cliente)
 
-        // Inicializar vistas
-        btnGuardar = findViewById(R.id.btnGuardar)
-        btnCancelar = findViewById(R.id.btnCancelar)
         etNombre = findViewById(R.id.etNombre)
         etApellidos = findViewById(R.id.etApellidos)
         etFechaNacimiento = findViewById(R.id.etFechaNacimiento)
@@ -43,6 +43,8 @@ class EditarClienteActivity : AppCompatActivity() {
         etTelefono = findViewById(R.id.etTelefono)
         etCorreo = findViewById(R.id.etCorreo)
         switchActivo = findViewById(R.id.switchActivo)
+        btnGuardar = findViewById(R.id.btnGuardar)
+        btnCancelar = findViewById(R.id.btnCancelar)
 
         // Spinner planes
         val planes = resources.getStringArray(R.array.planes_array)
@@ -50,10 +52,11 @@ class EditarClienteActivity : AppCompatActivity() {
         adapterSpinner.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerPlan.adapter = adapterSpinner
 
-        // Cliente a editar
+        // DatePicker
+        etFechaNacimiento.setOnClickListener { mostrarDatePicker() }
+
         val clienteId = intent.getIntExtra("clienteEditarId", -1)
         if (clienteId != -1) {
-            // Observar LiveData de clientes
             viewModel.clientes.observe(this) { clientes ->
                 val cliente = clientes.find { it.id_cliente == clienteId }
                 cliente?.let {
@@ -61,11 +64,9 @@ class EditarClienteActivity : AppCompatActivity() {
                     llenarFormulario(it)
                 }
             }
-            // Asegurarse de cargar clientes si aún no se han cargado
             viewModel.cargarClientes()
         }
 
-        // Botones
         btnGuardar.setOnClickListener { guardarCambios() }
         btnCancelar.setOnClickListener { finish() }
     }
@@ -85,16 +86,33 @@ class EditarClienteActivity : AppCompatActivity() {
         switchActivo.isChecked = cliente.activo == 1
     }
 
+    private fun mostrarDatePicker() {
+        val calendar = Calendar.getInstance()
+        val listener = DatePickerDialog.OnDateSetListener { _, year, month, dayOfMonth ->
+            val mes = month + 1
+            val fecha = String.format("%04d/%02d/%02d", year, mes, dayOfMonth)
+            etFechaNacimiento.setText(fecha)
+        }
+
+        DatePickerDialog(
+            this,
+            listener,
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        ).show()
+    }
+
     private fun guardarCambios() {
         if (clienteEditar == null) return
 
-        val nombre = etNombre.text.toString()
-        val apellidos = etApellidos.text.toString()
-        val fechaNacimientoInput = etFechaNacimiento.text.toString()
+        val nombre = etNombre.text.toString().trim()
+        val apellidos = etApellidos.text.toString().trim()
+        val fechaNacimientoInput = etFechaNacimiento.text.toString().trim()
         val planContratado = spinnerPlan.selectedItem.toString()
-        val direccion = etDireccion.text.toString()
-        val telefono = etTelefono.text.toString()
-        val correoInput = etCorreo.text.toString()
+        val direccion = etDireccion.text.toString().trim()
+        val telefono = etTelefono.text.toString().trim()
+        val correoInput = etCorreo.text.toString().trim()
         val activo = if (switchActivo.isChecked) 1 else 0
 
         if (nombre.isEmpty() || apellidos.isEmpty() || fechaNacimientoInput.isEmpty() ||

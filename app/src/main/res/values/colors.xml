@@ -1,7 +1,10 @@
 <resources>
-    <!-- Color principal de la app -->
-    <color name="colorPrimary">#6200EE</color> <!-- Puedes elegir el color que desees -->
-    <!-- Otros colores de tu app -->
-    <color name="colorPrimaryDark">#3700B3</color>
-    <color name="colorAccent">#03DAC5</color>
+    <color name="colorPrimary">#6750A4</color>
+    <color name="colorPrimaryDark">#4F378B</color>
+    <color name="colorAccent">#625B71</color>
+    <color name="white">#FFFFFF</color>
+    <color name="verde_activo">#2E7D32</color>
+    <color name="rojo_inactivo">#C62828</color>
+    <color name="fondoPrincipal">#F2F2F2</color> <!-- gris muy claro -->
+    <color name="fondoPrincipal2">#E0E0E0</color> <!-- gris claro medio -->
 </resources>

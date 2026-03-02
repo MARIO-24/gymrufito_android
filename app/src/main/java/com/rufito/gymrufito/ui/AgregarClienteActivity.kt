@@ -3,9 +3,11 @@ package com.rufito.gymrufito.ui
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.util.Patterns
-import android.widget.*
+import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.textfield.TextInputEditText
 import com.rufito.gymrufito.R
 import com.rufito.gymrufito.model.Cliente
 import com.rufito.gymrufito.model.ClienteRequest
@@ -15,16 +17,15 @@ import java.util.*
 
 class AgregarClienteActivity : AppCompatActivity() {
 
-    private lateinit var btnGuardar: Button
-    private lateinit var btnCancelar: Button
-    private lateinit var etNombre: EditText
-    private lateinit var etApellidos: EditText
-    private lateinit var etFechaNacimiento: EditText
-    private lateinit var spinnerPlan: Spinner
-    private lateinit var etDireccion: EditText
-    private lateinit var etTelefono: EditText
-    private lateinit var etCorreo: EditText
-    private lateinit var switchActivo: Switch
+    private lateinit var etNombre: TextInputEditText
+    private lateinit var etApellidos: TextInputEditText
+    private lateinit var etFechaNacimiento: TextInputEditText
+    private lateinit var spinnerPlan: androidx.appcompat.widget.AppCompatSpinner
+    private lateinit var etDireccion: TextInputEditText
+    private lateinit var etTelefono: TextInputEditText
+    private lateinit var etCorreo: TextInputEditText
+    private lateinit var btnGuardar: com.google.android.material.button.MaterialButton
+    private lateinit var btnCancelar: com.google.android.material.button.MaterialButton
 
     private val viewModel: MainViewModel by viewModels()
     private var clienteEditar: Cliente? = null
@@ -34,8 +35,6 @@ class AgregarClienteActivity : AppCompatActivity() {
         setContentView(R.layout.activity_agregar_cliente)
 
         // Inicializar vistas
-        btnGuardar = findViewById(R.id.btnGuardar)
-        btnCancelar = findViewById(R.id.btnCancelar)
         etNombre = findViewById(R.id.etNombre)
         etApellidos = findViewById(R.id.etApellidos)
         etFechaNacimiento = findViewById(R.id.etFechaNacimiento)
@@ -43,7 +42,8 @@ class AgregarClienteActivity : AppCompatActivity() {
         etDireccion = findViewById(R.id.etDireccion)
         etTelefono = findViewById(R.id.etTelefono)
         etCorreo = findViewById(R.id.etCorreo)
-        switchActivo = findViewById(R.id.switchActivo)
+        btnGuardar = findViewById(R.id.btnGuardar)
+        btnCancelar = findViewById(R.id.btnCancelar)
 
         // Spinner planes
         val adapterSpinner = ArrayAdapter.createFromResource(
@@ -52,10 +52,10 @@ class AgregarClienteActivity : AppCompatActivity() {
         adapterSpinner.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerPlan.adapter = adapterSpinner
 
-        // DatePicker para fecha de nacimiento
+        // DatePicker
         etFechaNacimiento.setOnClickListener { mostrarDatePicker() }
 
-        // Revisar si es edición
+        // Si se pasa clienteEditarId, llenar formulario (opcional)
         val clienteId = intent.getIntExtra("clienteEditarId", -1)
         if (clienteId != -1) {
             viewModel.clientes.observe(this) { clientes ->
@@ -78,8 +78,6 @@ class AgregarClienteActivity : AppCompatActivity() {
 
         val index = (spinnerPlan.adapter as ArrayAdapter<String>).getPosition(cliente.plan_contratado)
         spinnerPlan.setSelection(if (index != -1) index else 0)
-
-        switchActivo.isChecked = cliente.activo == 1
     }
 
     private fun mostrarDatePicker() {
@@ -90,37 +88,32 @@ class AgregarClienteActivity : AppCompatActivity() {
             etFechaNacimiento.setText(fecha)
         }
 
-        val datePicker = DatePickerDialog(
+        DatePickerDialog(
             this,
             listener,
             calendar.get(Calendar.YEAR),
             calendar.get(Calendar.MONTH),
             calendar.get(Calendar.DAY_OF_MONTH)
-        )
-        datePicker.show()
+        ).show()
     }
 
     private fun guardarCliente() {
-        // Mantener datos originales si es edición
-        val nombre = etNombre.text.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.nombre
-        val apellidos = etApellidos.text.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.apellidos
-        val fechaNacimientoInput = etFechaNacimiento.text.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.fecha_nacimiento
-        val planContratado = spinnerPlan.selectedItem.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.plan_contratado
-        val direccion = etDireccion.text.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.direccion
-        val telefono = etTelefono.text.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.telefono
-        val correoInput = etCorreo.text.toString().takeIf { it.isNotEmpty() } ?: clienteEditar?.correo
+        val nombre = etNombre.text.toString().trim()
+        val apellidos = etApellidos.text.toString().trim()
+        val fechaNacimientoInput = etFechaNacimiento.text.toString().trim()
+        val planContratado = spinnerPlan.selectedItem.toString()
+        val direccion = etDireccion.text.toString().trim()
+        val telefono = etTelefono.text.toString().trim()
+        val correoInput = etCorreo.text.toString().trim()
 
-        // Validación al crear cliente
-        if (clienteEditar == null) {
-            if (nombre.isNullOrEmpty() || apellidos.isNullOrEmpty() || fechaNacimientoInput.isNullOrEmpty() ||
-                planContratado.isNullOrEmpty() || direccion.isNullOrEmpty() || telefono.isNullOrEmpty() || correoInput.isNullOrEmpty()
-            ) {
-                Toast.makeText(this, "Complete todos los campos", Toast.LENGTH_SHORT).show()
-                return
-            }
+        if (nombre.isEmpty() || apellidos.isEmpty() || fechaNacimientoInput.isEmpty() ||
+            planContratado.isEmpty() || direccion.isEmpty() || telefono.isEmpty() || correoInput.isEmpty()
+        ) {
+            Toast.makeText(this, "Complete todos los campos", Toast.LENGTH_SHORT).show()
+            return
         }
 
-        val correo = if (correoInput != null && Patterns.EMAIL_ADDRESS.matcher(correoInput).matches()) correoInput else null
+        val correo = if (Patterns.EMAIL_ADDRESS.matcher(correoInput).matches()) correoInput else null
         if (correo == null) {
             Toast.makeText(this, "Correo inválido", Toast.LENGTH_SHORT).show()
             return
@@ -132,22 +125,16 @@ class AgregarClienteActivity : AppCompatActivity() {
             val date = sdfInput.parse(fechaNacimientoInput)
             sdfOutput.format(date!!)
         } catch (e: Exception) {
-            fechaNacimientoInput!!.replace("/", "-")
+            fechaNacimientoInput.replace("/", "-")
         }
 
-        val activo = if (clienteEditar != null) if (switchActivo.isChecked) 1 else 0 else 1
-
+        // En crear cliente siempre activo
         val clienteRequest = ClienteRequest(
-            nombre!!, apellidos!!, fechaNacimiento, planContratado!!,
-            telefono, correo, direccion, activo
+            nombre, apellidos, fechaNacimiento, planContratado,
+            telefono, correo, direccion, 1
         )
 
-        if (clienteEditar != null) {
-            viewModel.editarCliente(clienteEditar!!, clienteRequest)
-        } else {
-            viewModel.crearCliente(clienteRequest)
-        }
-
+        viewModel.crearCliente(clienteRequest)
         finish()
     }
 }

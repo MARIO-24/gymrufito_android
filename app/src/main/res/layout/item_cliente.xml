@@ -5,9 +5,9 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
     android:layout_marginBottom="8dp"
-    android:elevation="2dp"
-    android:radius="8dp"
-    app:cardCornerRadius="8dp">
+    android:elevation="4dp"
+    android:backgroundTint="@android:color/white"
+    app:cardCornerRadius="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,45 +19,64 @@
             android:id="@+id/tvNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
             android:text="Nombre Apellidos"
-            android:textColor="@android:color/black"
-            android:textSize="18sp" />
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/black"/>
 
         <TextView
             android:id="@+id/tvCorreo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="4dp"
             android:text="correo@ejemplo.com"
-            android:textColor="@android:color/darker_gray" />
+            android:textSize="14sp"
+            android:textColor="@android:color/darker_gray"
+            android:paddingTop="2dp"/>
 
         <TextView
             android:id="@+id/tvActivo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="8dp"
             android:text="Activo"
-            android:textColor="@android:color/holo_green_dark" />
+            android:textSize="14sp"
+            android:paddingTop="4dp"
+            android:textColor="@android:color/holo_green_dark"/>
+
+        <!-- NUEVO TextView para el plan -->
+        <TextView
+            android:id="@+id/tvPlan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Plan: Mensual"
+            android:textSize="14sp"
+            android:paddingTop="2dp"
+            android:textColor="@android:color/holo_blue_dark"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
             android:gravity="end"
-            android:orientation="horizontal">
+            android:paddingTop="8dp">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEditar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Editar" />
+                android:text="Editar"
+                android:icon="@android:drawable/ic_menu_edit"
+                android:iconTint="@color/colorPrimary"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_marginEnd="8dp"/>
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEliminar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:text="Eliminar" />
+                android:text="Eliminar"
+                android:icon="@android:drawable/ic_menu_delete"
+                android:iconTint="@android:color/holo_red_dark"
+                style="@style/Widget.Material3.Button.OutlinedButton"/>
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

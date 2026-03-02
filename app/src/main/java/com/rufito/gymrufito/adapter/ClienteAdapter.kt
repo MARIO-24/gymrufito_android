@@ -29,7 +29,9 @@ class ClienteAdapter(
         holder.tvNombre.text = "${cliente.nombre} ${cliente.apellidos}"
         holder.tvCorreo.text = cliente.correo ?: "Sin correo"
         holder.tvActivo.text = if (cliente.activo == 1) "Activo" else "Inactivo"
+        holder.tvPlan.text = "Plan: ${cliente.plan_contratado}" // <-- NUEVO
 
+        // Color según activo/inactivo
         holder.tvActivo.setTextColor(
             if (cliente.activo == 1)
                 holder.itemView.context.getColor(android.R.color.holo_green_dark)
@@ -37,12 +39,14 @@ class ClienteAdapter(
                 holder.itemView.context.getColor(android.R.color.holo_red_dark)
         )
 
+        // BOTÓN EDITAR
         holder.btnEditar.setOnClickListener {
             val intent = Intent(context, EditarClienteActivity::class.java)
             intent.putExtra("clienteEditarId", cliente.id_cliente)
             context.startActivity(intent)
         }
 
+        // BOTÓN ELIMINAR
         holder.btnEliminar.setOnClickListener { onDelete(cliente) }
     }
 
@@ -64,6 +68,7 @@ class ClienteAdapter(
         val tvNombre: TextView = itemView.findViewById(R.id.tvNombre)
         val tvCorreo: TextView = itemView.findViewById(R.id.tvCorreo)
         val tvActivo: TextView = itemView.findViewById(R.id.tvActivo)
+        val tvPlan: TextView = itemView.findViewById(R.id.tvPlan) // <-- NUEVO
         val btnEditar: Button = itemView.findViewById(R.id.btnEditar)
         val btnEliminar: Button = itemView.findViewById(R.id.btnEliminar)
     }
