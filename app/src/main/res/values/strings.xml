@@ -1,0 +1,19 @@
+<resources>
+    <!-- Array para los planes contratados -->
+    <string-array name="planes_array">
+        <item>Mensual</item>
+        <item>Trimestral</item>
+        <item>Anual</item>
+    </string-array>
+
+    <!-- Otros strings que podrías necesitar en tu aplicación -->
+    <string name="app_name">GymRufito</string>
+    <string name="hint_nombre">Nombre</string>
+    <string name="hint_apellidos">Apellidos</string>
+    <string name="hint_fecha_nacimiento">Fecha de nacimiento</string>
+    <string name="hint_telefono">Teléfono</string>
+    <string name="hint_correo">Correo</string>
+    <string name="hint_direccion">Dirección</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="error_campos_obligatorios">Por favor, complete todos los campos obligatorios</string>
+</resources>
